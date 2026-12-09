@@ -44,7 +44,6 @@ function lazyWithRetry(
 // The shell is lazy too: it (and the animation library it uses) is not needed to sign in.
 const MainLayout = lazyWithRetry(() => import('./components/layout/MainLayout'), 'MainLayout');
 const DashboardPage = lazyWithRetry(() => import('./features/dashboard/DashboardPage'), 'DashboardPage');
-const DashboardPreviewPage = lazyWithRetry(() => import('./features/dashboard/DashboardPreviewPage'), 'default');
 const EmployeeListPage = lazyWithRetry(() => import('./features/employees/EmployeeListPage'), 'EmployeeListPage');
 const DepartmentListPage = lazyWithRetry(() => import('./features/departments/DepartmentListPage'), 'DepartmentListPage');
 const DesignationsPage = lazyWithRetry(() => import('./features/employees/DesignationsPage'), 'DesignationsPage');
@@ -112,7 +111,6 @@ export default function App() {
                     <Routes>
                       {/* Standalone Public Auth Routes */}
                       <Route path="/login" element={<LoginPage />} />
-                      {import.meta.env.DEV && <Route path="/preview/dashboard" element={<DashboardPreviewPage />} />}
                       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                       <Route path="/reset-password" element={<ResetPasswordPage />} />
                       <Route
