@@ -1,0 +1,30 @@
+**/node_modules/
+**/build/
+**/dist/
+**/coverage/
+.DS_Store
+*.log
+.env
+
+# winston rotation output (LOG_DIR), wherever it lands
+**/logs/
+
+# Playwright output
+**/test-results/
+**/playwright-report/
+
+# mutation-test run lock
+**/.mutation-test.lock
+
+# local Redis snapshots
+*.rdb
+# Additional environment files
+.env.*
+!.env.example
+
+# Windows system files
+Thumbs.db
+
+# Private keys
+*.pem
+*.key

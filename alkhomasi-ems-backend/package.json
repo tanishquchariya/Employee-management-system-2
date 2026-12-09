@@ -1,0 +1,68 @@
+{
+  "name": "alkhomasi-ems-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-ready REST API backend for Al Khomasi EMS (Node.js + Express + MongoDB + Mongoose)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "cross-env NODE_ENV=development nodemon src/server.js",
+    "worker": "node src/worker.js",
+    "lint": "eslint src scripts tests",
+    "test": "node tests/run-suites.mjs",
+    "test:db": "node tests/run-suites.mjs --db",
+    "test:mutation": "cross-env NODE_ENV=test node tests/mutation-test.mjs",
+    "test:mutation:db": "cross-env NODE_ENV=test node tests/mutation-test.mjs --db-only",
+    "db:setup": "node scripts/db-setup.mjs",
+    "db:seed:demo": "cross-env NODE_ENV_DEFAULT=development node src/seed/seed.js",
+    "db:reset": "cross-env NODE_ENV_DEFAULT=development node src/seed/seed.js --reset",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:migrate:status": "node scripts/db-migrate.mjs --status",
+    "gst:sign-off": "node scripts/gst-sign-off.mjs",
+    "mail:verify": "node scripts/mail-verify.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "bullmq": "^5.81.5",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dejavu-fonts-ttf": "^2.37.3",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-mongo-sanitize": "^2.2.0",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "hpp": "^0.2.3",
+    "ioredis": "^5.11.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.0",
+    "morgan": "^1.10.0",
+    "nodemailer": "~10.1.7",
+    "pdfkit": "^0.20.2",
+    "qrcode": "^1.5.4",
+    "rate-limit-redis": "^4.3.1",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "zod": "~4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "cross-env": "^7.0.3",
+    "eslint": "^9.17.0",
+    "fontkit": "^2.0.4",
+    "globals": "^15.14.0",
+    "nodemon": "^3.1.9",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
+  }
+}
