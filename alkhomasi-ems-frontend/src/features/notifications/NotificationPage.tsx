@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '../../services/api/client';
-import { queryKeys } from '../../lib/queryKeys';
-import { toast } from '../../context/ToastContext';
-import { Avatar } from '../../components/ui/Avatar';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "../../services/api/client";
+import { queryKeys } from "../../lib/queryKeys";
+import { toast } from "../../context/ToastContext";
+import { Avatar } from "../../components/ui/Avatar";
+import { useNavigate } from "react-router-dom";
 import {
   Bell,
   CheckCheck,
@@ -24,20 +24,23 @@ import {
   ArrowUpDown,
   Layers,
   X,
-} from 'lucide-react';
-import { useNotifications } from '../../context/NotificationContext';
+} from "lucide-react";
+import { useNotifications } from "../../context/NotificationContext";
 import {
   NotificationCategory,
   NotificationItem,
   NotificationPriority,
-} from '../../types/notification';
-import { categoryIcons, categoryColors } from '../../components/layout/NotificationDropdown';
-import { formatTimeAgo } from '../../utils/timeAgo';
-import { CreateAnnouncementModal } from './CreateAnnouncementModal';
-import { NotificationDetailModal } from './NotificationDetailModal';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { Skeleton } from '../../components/ui/Skeleton';
+} from "../../types/notification";
+import {
+  categoryIcons,
+  categoryColors,
+} from "../../components/layout/NotificationDropdown";
+import { formatTimeAgo } from "../../utils/timeAgo";
+import { CreateAnnouncementModal } from "./CreateAnnouncementModal";
+import { NotificationDetailModal } from "./NotificationDetailModal";
+import { Button } from "../../components/ui/Button";
+import { Badge } from "../../components/ui/Badge";
+import { Skeleton } from "../../components/ui/Skeleton";
 
 export const NotificationPage: React.FC = () => {
   const navigate = useNavigate();
@@ -60,10 +63,11 @@ export const NotificationPage: React.FC = () => {
 
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [activeDetailNotif, setActiveDetailNotif] = useState<NotificationItem | null>(null);
+  const [activeDetailNotif, setActiveDetailNotif] =
+    useState<NotificationItem | null>(null);
 
   // Sorting order
-  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
 
   // Multi-select helpers
   const toggleSelectAll = () => {
@@ -77,7 +81,7 @@ export const NotificationPage: React.FC = () => {
   const toggleSelect = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
   };
 
@@ -90,14 +94,14 @@ export const NotificationPage: React.FC = () => {
   const [isBulkRunning, setIsBulkRunning] = useState(false);
   const runBulk = async (
     action: (id: string) => Promise<unknown>,
-    verb: { done: string; failed: string }
+    verb: { done: string; failed: string },
   ) => {
     const ids = [...selectedIds];
     if (!ids.length) return;
     setIsBulkRunning(true);
     try {
       const results = await Promise.allSettled(ids.map((id) => action(id)));
-      const failedIds = ids.filter((_, i) => results[i].status === 'rejected');
+      const failedIds = ids.filter((_, i) => results[i].status === "rejected");
       const okCount = ids.length - failedIds.length;
       setSelectedIds(failedIds);
       if (failedIds.length === 0) {
@@ -105,32 +109,34 @@ export const NotificationPage: React.FC = () => {
       } else {
         toast.error(
           `${failedIds.length} of ${ids.length} notification(s) could not be ${verb.failed}`,
-          'They are still selected so you can try again.'
+          "They are still selected so you can try again.",
         );
       }
     } finally {
       setIsBulkRunning(false);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.notifications.all,
+      });
     }
   };
 
   const handleBulkMarkRead = () =>
     runBulk((id) => apiClient.patch(`/notifications/${id}/read`, {}), {
-      done: 'marked as read',
-      failed: 'marked as read',
+      done: "marked as read",
+      failed: "marked as read",
     });
 
   const handleBulkDelete = () =>
     runBulk((id) => apiClient.delete(`/notifications/${id}`), {
-      done: 'deleted',
-      failed: 'deleted',
+      done: "deleted",
+      failed: "deleted",
     });
 
   // Sort notification list
   const sortedNotifications = [...notifications].sort((a, b) => {
     const timeA = new Date(a.createdAt).getTime();
     const timeB = new Date(b.createdAt).getTime();
-    return sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
+    return sortOrder === "newest" ? timeB - timeA : timeA - timeB;
   });
 
   return (
@@ -148,13 +154,17 @@ export const NotificationPage: React.FC = () => {
                   Notification Center
                 </h1>
                 {unreadCount > 0 && (
-                  <Badge variant="destructive" className="font-extrabold text-xs px-2.5 py-0.5">
+                  <Badge
+                    variant="destructive"
+                    className="font-extrabold text-xs px-2.5 py-0.5"
+                  >
                     {unreadCount} Unread
                   </Badge>
                 )}
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Centralized real-time hub for Announcements, Payroll, Leave, Attendance & Performance
+                Centralized real-time hub for Announcements, Payroll, Leave,
+                Attendance & Performance
               </p>
             </div>
           </div>
@@ -183,7 +193,8 @@ export const NotificationPage: React.FC = () => {
             <span>Broadcast Announcement</span>
           </Button>
 
-          <Button aria-label="Refresh notifications"
+          <Button
+            aria-label="Refresh notifications"
             variant="ghost"
             size="sm"
             onClick={resetNotifications}
@@ -196,37 +207,45 @@ export const NotificationPage: React.FC = () => {
       </div>
 
       {/* Analytics KPI Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
         {/* Total Card */}
         <div
-          onClick={() => setFilters({ ...filters, category: 'all', status: 'all' })}
+          onClick={() =>
+            setFilters({ ...filters, category: "all", status: "all" })
+          }
           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-            filters.category === 'all' && filters.status === 'all'
-              ? 'bg-card border-primary ring-2 ring-primary/20 shadow-sm'
-              : 'bg-card/60 border-border hover:bg-card'
+            filters.category === "all" && filters.status === "all"
+              ? "bg-card border-primary ring-2 ring-primary/20 shadow-sm"
+              : "bg-card/60 border-border hover:bg-card"
           }`}
         >
-          <p className="text-[10px] font-bold uppercase text-muted-foreground">Total Feed</p>
+          <p className="text-[10px] font-bold uppercase text-muted-foreground">
+            Total Feed
+          </p>
           <div className="flex items-baseline justify-between mt-1">
-            <h2 className="text-xl font-black text-foreground">{stats.total}</h2>
+            <h2 className="text-xl font-black text-foreground">
+              {stats.total}
+            </h2>
             <Layers className="h-4 w-4 text-muted-foreground" />
           </div>
         </div>
 
         {/* Unread Card */}
         <div
-          onClick={() => setFilters({ ...filters, status: 'unread' })}
+          onClick={() => setFilters({ ...filters, status: "unread" })}
           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-            filters.status === 'unread'
-              ? 'bg-rose-500/10 border-rose-500/30 ring-2 ring-rose-500/20 shadow-sm'
-              : 'bg-card/60 border-border hover:bg-card'
+            filters.status === "unread"
+              ? "bg-rose-500/10 border-rose-500/30 ring-2 ring-rose-500/20 shadow-sm"
+              : "bg-card/60 border-border hover:bg-card"
           }`}
         >
           <p className="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">
             Unread Alert
           </p>
           <div className="flex items-baseline justify-between mt-1">
-            <h2 className="text-xl font-black text-rose-600 dark:text-rose-400">{stats.unread}</h2>
+            <h2 className="text-xl font-black text-rose-600 dark:text-rose-400">
+              {stats.unread}
+            </h2>
             <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
           </div>
         </div>
@@ -234,12 +253,16 @@ export const NotificationPage: React.FC = () => {
         {/* Announcement Category Card */}
         <div
           onClick={() =>
-            setFilters({ ...filters, category: filters.category === 'announcement' ? 'all' : 'announcement' })
+            setFilters({
+              ...filters,
+              category:
+                filters.category === "announcement" ? "all" : "announcement",
+            })
           }
           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-            filters.category === 'announcement'
-              ? 'bg-purple-500/10 border-purple-500/30 ring-2 ring-purple-500/20'
-              : 'bg-card/60 border-border hover:bg-card'
+            filters.category === "announcement"
+              ? "bg-purple-500/10 border-purple-500/30 ring-2 ring-purple-500/20"
+              : "bg-card/60 border-border hover:bg-card"
           }`}
         >
           <p className="text-[10px] font-bold uppercase text-purple-600 dark:text-purple-400">
@@ -256,12 +279,15 @@ export const NotificationPage: React.FC = () => {
         {/* Payroll Category Card */}
         <div
           onClick={() =>
-            setFilters({ ...filters, category: filters.category === 'payroll' ? 'all' : 'payroll' })
+            setFilters({
+              ...filters,
+              category: filters.category === "payroll" ? "all" : "payroll",
+            })
           }
           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-            filters.category === 'payroll'
-              ? 'bg-emerald-500/10 border-emerald-500/30 ring-2 ring-emerald-500/20'
-              : 'bg-card/60 border-border hover:bg-card'
+            filters.category === "payroll"
+              ? "bg-emerald-500/10 border-emerald-500/30 ring-2 ring-emerald-500/20"
+              : "bg-card/60 border-border hover:bg-card"
           }`}
         >
           <p className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
@@ -278,12 +304,15 @@ export const NotificationPage: React.FC = () => {
         {/* Leave Category Card */}
         <div
           onClick={() =>
-            setFilters({ ...filters, category: filters.category === 'leave' ? 'all' : 'leave' })
+            setFilters({
+              ...filters,
+              category: filters.category === "leave" ? "all" : "leave",
+            })
           }
           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-            filters.category === 'leave'
-              ? 'bg-amber-500/10 border-amber-500/30 ring-2 ring-amber-500/20'
-              : 'bg-card/60 border-border hover:bg-card'
+            filters.category === "leave"
+              ? "bg-amber-500/10 border-amber-500/30 ring-2 ring-amber-500/20"
+              : "bg-card/60 border-border hover:bg-card"
           }`}
         >
           <p className="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
@@ -297,15 +326,19 @@ export const NotificationPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Attendance & Performance Card */}
+        {/* Attendance */}
         <div
           onClick={() =>
-            setFilters({ ...filters, category: filters.category === 'attendance' ? 'all' : 'attendance' })
+            setFilters({
+              ...filters,
+              category:
+                filters.category === "attendance" ? "all" : "attendance",
+            })
           }
           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-            filters.category === 'attendance'
-              ? 'bg-sky-500/10 border-sky-500/30 ring-2 ring-sky-500/20'
-              : 'bg-card/60 border-border hover:bg-card'
+            filters.category === "attendance"
+              ? "bg-sky-500/10 border-sky-500/30 ring-2 ring-sky-500/20"
+              : "bg-card/60 border-border hover:bg-card"
           }`}
         >
           <p className="text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400">
@@ -316,6 +349,31 @@ export const NotificationPage: React.FC = () => {
               {stats.byCategory.attendance}
             </h2>
             <Clock className="h-4 w-4 text-sky-500" />
+          </div>
+        </div>
+
+        {/* Persormace */}
+        <div
+          onClick={() =>
+            setFilters({
+              ...filters,
+              category: filters.category === "performance" ? "all" : "performance",
+            })
+          }
+          className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
+            filters.category === "performance"
+              ? "bg-amber-500/10 border-amber-500/30 ring-2 ring-amber-500/20"
+              : "bg-card/60 border-border hover:bg-card"
+          }`}
+        >
+          <p className="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
+            Performance
+          </p>
+          <div className="flex items-baseline justify-between mt-1">
+            <h2 className="text-xl font-black text-amber-600 dark:text-amber-400">
+              {stats.byCategory.performance}
+            </h2>
+            <Calendar className="h-4 w-4 text-amber-500" />
           </div>
         </div>
       </div>
@@ -329,13 +387,16 @@ export const NotificationPage: React.FC = () => {
             <input
               type="text"
               placeholder="Search notifications by title, message, or sender..."
-              value={filters.search || ''}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              value={filters.search || ""}
+              onChange={(e) =>
+                setFilters({ ...filters, search: e.target.value })
+              }
               className="w-full bg-background border border-input rounded-2xl pl-10 pr-9 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary transition-all"
             />
             {filters.search && (
-              <button aria-label="Clear search"
-                onClick={() => setFilters({ ...filters, search: '' })}
+              <button
+                aria-label="Clear search"
+                onClick={() => setFilters({ ...filters, search: "" })}
                 className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -346,36 +407,39 @@ export const NotificationPage: React.FC = () => {
           {/* Status Tabs */}
           <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-2xl border border-border/60 text-xs shrink-0">
             <button
-              onClick={() => setFilters({ ...filters, status: 'all' })}
+              onClick={() => setFilters({ ...filters, status: "all" })}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                filters.status === 'all'
-                  ? 'bg-background text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                filters.status === "all"
+                  ? "bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               All Status ({stats.total})
             </button>
             <button
-              onClick={() => setFilters({ ...filters, status: 'unread' })}
+              onClick={() => setFilters({ ...filters, status: "unread" })}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                filters.status === 'unread'
-                  ? 'bg-background text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                filters.status === "unread"
+                  ? "bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <span>Unread</span>
               {stats.unread > 0 && (
-                <Badge variant="destructive" className="text-[9px] px-1.5 py-0 font-extrabold">
+                <Badge
+                  variant="destructive"
+                  className="text-[9px] px-1.5 py-0 font-extrabold"
+                >
                   {stats.unread}
                 </Badge>
               )}
             </button>
             <button
-              onClick={() => setFilters({ ...filters, status: 'read' })}
+              onClick={() => setFilters({ ...filters, status: "read" })}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                filters.status === 'read'
-                  ? 'bg-background text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                filters.status === "read"
+                  ? "bg-background text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Read ({stats.read})
@@ -391,25 +455,28 @@ export const NotificationPage: React.FC = () => {
               Category:
             </span>
             {[
-              { id: 'all', label: 'All' },
-              { id: 'announcement', label: 'Announcement', icon: Megaphone },
-              { id: 'payroll', label: 'Payroll', icon: IndianRupee },
-              { id: 'leave', label: 'Leave', icon: Calendar },
-              { id: 'attendance', label: 'Attendance', icon: Clock },
-              { id: 'performance', label: 'Performance', icon: Award },
+              { id: "all", label: "All" },
+              { id: "announcement", label: "Announcement", icon: Megaphone },
+              { id: "payroll", label: "Payroll", icon: IndianRupee },
+              { id: "leave", label: "Leave", icon: Calendar },
+              { id: "attendance", label: "Attendance", icon: Clock },
+              { id: "performance", label: "Performance", icon: Award },
             ].map((cat) => {
               const Icon = cat.icon;
-              const isSelected = (filters.category || 'all') === cat.id;
+              const isSelected = (filters.category || "all") === cat.id;
               return (
                 <button
                   key={cat.id}
                   onClick={() =>
-                    setFilters({ ...filters, category: cat.id as NotificationCategory | 'all' })
+                    setFilters({
+                      ...filters,
+                      category: cat.id as NotificationCategory | "all",
+                    })
                   }
                   className={`px-3 py-1 rounded-xl font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${
                     isSelected
-                      ? 'bg-primary text-primary-foreground border-primary shadow-2xs font-bold'
-                      : 'bg-card border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                      ? "bg-primary text-primary-foreground border-primary shadow-2xs font-bold"
+                      : "bg-card border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                   }`}
                 >
                   {Icon && <Icon className="h-3.5 w-3.5" />}
@@ -422,9 +489,12 @@ export const NotificationPage: React.FC = () => {
           {/* Priority & Order Selectors */}
           <div className="flex items-center gap-2 shrink-0">
             <select
-              value={filters.priority || 'all'}
+              value={filters.priority || "all"}
               onChange={(e) =>
-                setFilters({ ...filters, priority: e.target.value as NotificationPriority | 'all' })
+                setFilters({
+                  ...filters,
+                  priority: e.target.value as NotificationPriority | "all",
+                })
               }
               className="bg-background border border-input rounded-xl px-2.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
             >
@@ -436,11 +506,15 @@ export const NotificationPage: React.FC = () => {
             </select>
 
             <button
-              onClick={() => setSortOrder(sortOrder === 'newest' ? 'oldest' : 'newest')}
+              onClick={() =>
+                setSortOrder(sortOrder === "newest" ? "oldest" : "newest")
+              }
               className="flex items-center gap-1 px-2.5 py-1 rounded-xl border border-input bg-background hover:bg-accent text-xs font-semibold cursor-pointer"
             >
               <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>{sortOrder === 'newest' ? 'Newest First' : 'Oldest First'}</span>
+              <span>
+                {sortOrder === "newest" ? "Newest First" : "Oldest First"}
+              </span>
             </button>
           </div>
         </div>
@@ -492,7 +566,10 @@ export const NotificationPage: React.FC = () => {
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4, 5].map((n) => (
-              <div key={n} className="p-4 rounded-2xl border bg-card/60 flex items-start gap-4">
+              <div
+                key={n}
+                className="p-4 rounded-2xl border bg-card/60 flex items-start gap-4"
+              >
                 <Skeleton className="h-10 w-10 rounded-full shrink-0" />
                 <div className="space-y-2 flex-1">
                   <Skeleton className="h-4 w-1/3" />
@@ -507,15 +584,23 @@ export const NotificationPage: React.FC = () => {
             <div className="h-14 w-14 rounded-full bg-muted/60 flex items-center justify-center mx-auto text-muted-foreground">
               <Inbox className="h-7 w-7" />
             </div>
-            <h3 className="text-sm font-bold text-foreground">No Notifications Found</h3>
+            <h3 className="text-sm font-bold text-foreground">
+              No Notifications Found
+            </h3>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              There are no notifications matching your active search query or status/category filters.
+              There are no notifications matching your active search query or
+              status/category filters.
             </p>
             <Button
               variant="outline"
               size="sm"
               onClick={() =>
-                setFilters({ search: '', category: 'all', status: 'all', priority: 'all' })
+                setFilters({
+                  search: "",
+                  category: "all",
+                  status: "all",
+                  priority: "all",
+                })
               }
               className="rounded-xl text-xs font-bold"
             >
@@ -525,7 +610,8 @@ export const NotificationPage: React.FC = () => {
         ) : (
           sortedNotifications.map((item) => {
             const IconComp = categoryIcons[item.category] || Bell;
-            const colors = categoryColors[item.category] || categoryColors.announcement;
+            const colors =
+              categoryColors[item.category] || categoryColors.announcement;
             const isSelected = selectedIds.includes(item.id);
 
             return (
@@ -534,9 +620,9 @@ export const NotificationPage: React.FC = () => {
                 onClick={() => setActiveDetailNotif(item)}
                 className={`p-4 rounded-3xl border transition-all cursor-pointer group relative hover:shadow-md ${
                   !item.read
-                    ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/20'
-                    : 'bg-card border-border/80 hover:bg-card/90'
-                } ${isSelected ? 'ring-2 ring-primary bg-primary/10' : ''}`}
+                    ? "bg-primary/5 border-primary/30 ring-1 ring-primary/20"
+                    : "bg-card border-border/80 hover:bg-card/90"
+                } ${isSelected ? "ring-2 ring-primary bg-primary/10" : ""}`}
               >
                 <div className="flex items-start gap-3.5">
                   {/* Select Checkbox */}
@@ -569,7 +655,9 @@ export const NotificationPage: React.FC = () => {
                         )}
                         <h3
                           className={`text-sm leading-snug truncate ${
-                            !item.read ? 'font-black text-foreground' : 'font-bold text-foreground/80'
+                            !item.read
+                              ? "font-black text-foreground"
+                              : "font-bold text-foreground/80"
                           }`}
                         >
                           {item.title}
@@ -583,11 +671,11 @@ export const NotificationPage: React.FC = () => {
 
                         <Badge
                           variant={
-                            item.priority === 'urgent'
-                              ? 'destructive'
-                              : item.priority === 'high'
-                              ? 'warning'
-                              : 'outline'
+                            item.priority === "urgent"
+                              ? "destructive"
+                              : item.priority === "high"
+                                ? "warning"
+                                : "outline"
                           }
                           className="text-[9px] font-extrabold uppercase px-1.5 py-0"
                         >
@@ -608,7 +696,11 @@ export const NotificationPage: React.FC = () => {
                     <div className="flex items-center justify-between pt-2 border-t border-border/40 text-xs">
                       {item.sender ? (
                         <div className="flex items-center gap-2">
-                          <Avatar name={item.sender.name} size="md" className="h-5 w-5 rounded-full border border-border" />
+                          <Avatar
+                            name={item.sender.name}
+                            size="md"
+                            className="h-5 w-5 rounded-full border border-border"
+                          />
                           <span className="text-[11px] font-bold text-foreground">
                             {item.sender.name}
                           </span>
@@ -620,7 +712,10 @@ export const NotificationPage: React.FC = () => {
                         <div />
                       )}
 
-                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className="flex items-center gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {item.actionUrl && (
                           <Button
                             size="sm"
@@ -631,15 +726,19 @@ export const NotificationPage: React.FC = () => {
                             }}
                             className="h-7 px-2 text-xs font-bold text-primary hover:bg-primary/10 rounded-xl"
                           >
-                            <span>{item.actionLabel || 'View'}</span>
+                            <span>{item.actionLabel || "View"}</span>
                             <ExternalLink className="h-3 w-3 ml-1" />
                           </Button>
                         )}
 
                         <button
-                          onClick={() => (item.read ? markAsUnread(item.id) : markAsRead(item.id))}
+                          onClick={() =>
+                            item.read
+                              ? markAsUnread(item.id)
+                              : markAsRead(item.id)
+                          }
                           className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors cursor-pointer"
-                          title={item.read ? 'Mark as unread' : 'Mark as read'}
+                          title={item.read ? "Mark as unread" : "Mark as read"}
                         >
                           {item.read ? (
                             <Circle className="h-4 w-4" />
@@ -648,7 +747,8 @@ export const NotificationPage: React.FC = () => {
                           )}
                         </button>
 
-                        <button aria-label="Delete notification"
+                        <button
+                          aria-label="Delete notification"
                           onClick={() => deleteNotification(item.id)}
                           className="p-1.5 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
                           title="Delete notification"
